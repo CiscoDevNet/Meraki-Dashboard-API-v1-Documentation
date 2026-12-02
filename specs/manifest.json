@@ -3,25 +3,25 @@
   "ga": {
     "repository": "meraki/openapi",
     "branch": "master",
-    "commitSha": "666b3fa9231c31930d6eda59598267024ea92fac",
+    "commitSha": "fb8015cc0f90d2c687af9ff0a7b2d13a672a4db6",
     "openapi": "3.0.1",
-    "apiVersion": "1.76.0",
-    "sha256": "2e43add30bbaf6f955095a24b20b2314cb075725af171a712554d4fa381178cd",
-    "bytes": 9128577,
-    "paths": 746,
-    "operations": 1051,
+    "apiVersion": "1.77.0",
+    "sha256": "527eca6c8e9de5a1c0d99107ef83f69d0187e257b0bbfb9da434f4a4c8c09004",
+    "bytes": 10208492,
+    "paths": 792,
+    "operations": 1097,
     "betaOperations": 0
   },
   "beta": {
     "repository": "meraki/openapi",
     "branch": "v1-beta",
-    "commitSha": "c9f13bd060333afec3a2018be997300339539152",
+    "commitSha": "172bda6070280ea2e483572dfe3482ddeac9effd",
     "openapi": "3.0.1",
-    "apiVersion": "1.76.0-beta.3",
-    "sha256": "870514adcbe49e558a00866654861cc922a8fbb985284dedbc7e5150c22e6210",
-    "bytes": 15582016,
-    "paths": 1254,
-    "operations": 1651,
-    "betaOperations": 567
+    "apiVersion": "1.77.0-beta.0",
+    "sha256": "ea79cea282bc0c675fb751c2f219a333234465013d19ebd93a4f0e1aaae56652",
+    "bytes": 15594304,
+    "paths": 1250,
+    "operations": 1642,
+    "betaOperations": 544
   }
 }

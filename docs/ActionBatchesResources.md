@@ -7,7 +7,7 @@
 | /organizations/{organizationId}/adaptivePolicy/groups/{id} | destroy | Adaptive policy group | Deletes the specified adaptive policy group and any associated policies and references|
 | /organizations/{organizationId}/adaptivePolicy/groups/{id} | update | Adaptive policy group | Updates an adaptive policy group. If updating "Infrastructure", only the SGT is allowed. Cannot update "Unknown".|
 | /organizations/{organizationId}/configTemplates | create | Api features/actions/config template | Create a new configuration template|
-| /devices/{serial} | update | Api features/actions/device | Update the attributes of a device|
+| /devices/{serial} | update | Api features/actions/device | Update the attributes of a device. After a successful claim, updates may return HTTP 404 for a few minutes. Retry with increasing delays and a timeout. See the <a href='https://developer.cisco.com/meraki/api-v1/claim-network-devices/'>Claim Network Devices endpoint</a>.|
 | /networks/{networkId}/devices | remove | Api features/actions/device | Remove a single device|
 | /networks/{networkId}/settings | update | Api features/actions/network settings | Update the settings for a network|
 | /networks/{networkId}/webhooks/payloadTemplates | create | Api platform/actions/webhook payload | Create a webhook payload template for a network|
@@ -84,6 +84,7 @@
 | /organizations/{organizationId}/licenses/{licenseId} | update | License | Update a license|
 | /networks/{networkId}/switch/mtu | update | MTU configuration | Update the MTU configuration|
 | /networks/{networkId}/appliance/connectivityMonitoringDestinations | update | MX connectivity monitoring destination | Update the connectivity testing destinations for an MX network|
+| /networks/{networkId}/appliance/contentFiltering | update | MX content filtering | Update the content filtering settings for an MX network|
 | /networks/{networkId}/appliance/interfaces/l3 | create | MX l3 configuration | Create wired L3 interface|
 | /networks/{networkId}/appliance/interfaces/l3/{interfaceId} | destroy | MX l3 configuration | Delete wired L3 interface|
 | /networks/{networkId}/appliance/interfaces/l3/{interfaceId} | update | MX l3 configuration | Update wired L3 interface|
@@ -92,7 +93,7 @@
 | /networks/{networkId}/campusGateway/clusters | create | Mcg/actions/cluster | Create a cluster and add campus gateways to it|
 | /networks/{networkId}/campusGateway/clusters/{clusterId} | destroy | Mcg/actions/cluster | Delete a cluster|
 | /networks/{networkId}/campusGateway/clusters/{clusterId} | update | Mcg/actions/cluster | Update a cluster and add/remove campus gateways to/from it|
-| /organizations/{organizationId}/campusGateway/clusters | provision | Mcg/actions/cluster | Provisions a cluster,adds campus gateways to it and associate/dissociate failover targets.|
+| /organizations/{organizationId}/campusGateway/clusters | provision | Mcg/actions/cluster | Provision a campus gateway cluster, add campus gateways, configure AP-assignment load balancing, and associate or dissociate failover targets. Invalid loadBalancing mode and primary serial combinations return 400 Bad Request with the standard errors string-array response.|
 | /networks/{networkId}/campusGateway/ssids/{number}/mdns | update | Mcg/actions/mdns | Update the mDNS gateway settings and rules for a SSID and cluster|
 | /organizations/{organizationId}/campusGateway/clusters/tunneling | batch_update | Mcg/actions/tunnel settings batch | Update MCG cluster-network tunnel settings for multiple networks|
 | /organizations/{organizationId}/insight/monitoredMediaServers | create | Monitored media server | Add a media server to be monitored for this organization. Only valid for organizations with Meraki Insight.|
@@ -198,14 +199,14 @@
 | /devices/{serial}/camera/qualityAndRetention | update | Mv/actions/quality and retention setting | Update quality and retention settings for the given camera|
 | /devices/{serial}/camera/sense | update | Mv/actions/sense setting | Update sense settings for the given camera|
 | /devices/{serial}/appliance/interfaces/ports/update | update | Mx port | Update configurations for an appliance's specified port|
-| /devices/{serial}/appliance/interfaces/ports/{number} | update | Mx port | Update configurations for an appliance's specified port|
+| /devices/{serial}/appliance/interfaces/ports/{number} | update | Mx port | Update configurations for an appliance's specified port. This operation is not supported for Secure Routers; use the createDeviceApplianceInterfacesPortsUpdate operation instead.|
 | /networks/{networkId} | bind | Network | Bind a network to a template.|
 | /networks/{networkId} | destroy | Network | Delete a network|
 | /networks/{networkId} | split | Network | Split a combined network into individual networks for each type of device|
 | /networks/{networkId} | unbind | Network | Unbind a network from a template.|
 | /networks/{networkId} | update | Network | Update a network|
 | /organizations/{organizationId}/networks | combine | Network | Combine multiple networks into a single network|
-| /organizations/{organizationId}/networks | create | Network | Create a network|
+| /organizations/{organizationId}/networks | create | Network | Create a network. The details field can select the operating system for a new appliance network. When cloning, the source operating system is preserved. The native example clones an existing IOS XE appliance; details does not override its operating system.  Additional creation examples without cloning:  Combined network request: {"name":"Combined example","productTypes":["appliance","wireless"],"timeZone":"America/Los_Angeles","notes":"Example","details":[{"productType":"appliance","name":"operating system","value":"IOS XE"}]} Combined network response (201): {"id":"L_24329158","organizationId":"2930418","name":"Combined example","productTypes":["appliance","wireless"],"timeZone":"America/Los_Angeles","tags":[],"notes":"Example","url":"https://n1.meraki.com//n//manage/nodes/list","isBoundToConfigTemplate":false,"details":null}  Wireless-only request (details is ignored): {"name":"Wireless example","productTypes":["wireless"],"timeZone":"America/Los_Angeles","notes":"Example","details":[{"productType":"appliance","name":"operating system","value":"IOS XE"}]} Wireless-only response (201): {"id":"N_24329159","organizationId":"2930418","name":"Wireless example","productTypes":["wireless"],"timeZone":"America/Los_Angeles","tags":[],"notes":"Example","url":"https://n1.meraki.com//n//manage/nodes/list","isBoundToConfigTemplate":false,"details":null}|
 | /networks/{networkId}/wireless/ssids/{number}/splash/settings | update | Network access/ssids/actions/ssid splash settings | Modify the splash page settings for the given SSID|
 | /organizations/{organizationId}/policies/global/group/policies/networks/assignments | bulk_create | Network assignments | Assign Network Enforcement Targets to an Organization-Wide Policy|
 | /organizations/{organizationId}/policies/global/group/policies/networks/assignments | bulk_delete | Network assignments | Remove Network Enforcement Targets from an Organization-Wide Policy|
@@ -276,8 +277,10 @@
 | /devices/{serial}/liveTools/routingTable/summaries | summary | Wired/actions/enqueue route table | Enqueue a routing table summary job for a device. The job fetches summary data such as route counts by VRF and protocol. Only Cisco Secure Routers are supported.|
 | /networks/{networkId}/appliance/firewall/settings | update | Wired/actions/firewall/settings | Update the firewall settings for this network|
 | /networks/{networkId}/appliance/security/httpsInspection | update | Wired/actions/https inspection | Update HTTPS inspection configuration for a network.|
+| /networks/{networkId}/appliance/security/intrusion | update | Wired/actions/intrusion settings | Set the supported intrusion settings for an MX network|
 | /networks/{networkId}/appliance/settings | update | Wired/actions/network appliance settings | Update the appliance settings for a network|
 | /organizations/{organizationId}/policyObjects/groups/{policyObjectGroupId} | update | Wired/actions/org wide firewall/policy object group | Updates a Policy Object Group.|
+| /networks/{networkId}/appliance/security/malware | update | Wired/actions/security/malware settings | Set the supported malware settings for an MX network|
 | /organizations/{organizationId}/appliance/security/intrusion/policies/{policyId} | destroy | Wired/actions/security/policies | Delete a single intrusion policy for the organization.|
 | /organizations/{organizationId}/appliance/security/intrusion/policies/{policyId} | update | Wired/actions/security/policies | Update a single intrusion policy for the organization.|
 | /organizations/{organizationId}/appliance/security/intrusion/policies | create | Wired/actions/security/policy | Create a new intrusion policy for the organization.|
@@ -293,13 +296,15 @@
 | /networks/{networkId}/appliance/prefixes/delegated/statics | create | Wired/actions/static delegated prefix | Add a static delegated prefix from a network|
 | /networks/{networkId}/appliance/prefixes/delegated/statics/{staticDelegatedPrefixId} | destroy | Wired/actions/static delegated prefix | Delete a static delegated prefix from a network|
 | /networks/{networkId}/appliance/prefixes/delegated/statics/{staticDelegatedPrefixId} | update | Wired/actions/static delegated prefix | Update a static delegated prefix from a network|
-| /networks/{networkId}/appliance/trafficShaping/uplinkSelection | update | Wired/actions/uplink selection settings | Update uplink selection settings for an MX network|
+| /networks/{networkId}/appliance/trafficShaping | update | Wired/actions/traffic shaping/settings | Update the traffic shaping settings for an MX network|
+| /networks/{networkId}/appliance/trafficShaping/uplinkSelection | update | Wired/actions/uplink selection settings | Update uplink selection settings for an MX or Secure Router network.|
 | /networks/{networkId}/appliance/vlans/settings | update | Wired/actions/vlan settings | Enable/Disable VLANs for the given network|
 | /networks/{networkId}/appliance/vlans | create | Wired/actions/vlan/vlan | Add a VLAN|
 | /networks/{networkId}/appliance/vlans/{vlanId} | destroy | Wired/actions/vlan/vlan | Delete a VLAN from a network|
 | /networks/{networkId}/appliance/vlans/{vlanId} | update | Wired/actions/vlan/vlan | Update a VLAN|
-| /networks/{networkId}/appliance/trafficShaping/vpnExclusions | update | Wired/actions/vpn exclusions | Update VPN exclusion rules for an MX network.|
+| /networks/{networkId}/appliance/trafficShaping/vpnExclusions | update | Wired/actions/vpn exclusions | Update VPN exclusion rules for a Security Appliance or Secure Router network.|
 | /organizations/{organizationId}/appliance/vpn/siteToSite/ipsec/peers/slas | update | Wired/actions/vpn/ipsec sla policies | Update the IPsec SLA policies for an organization|
+| /networks/{networkId}/appliance/vpn/siteToSite/hubs/{hubNetworkId}/vrfs | update | Wired/actions/vpn/site to site hub vrfs | Replace the complete VRF mapping for a source network and hub pair. The source and hub must be security appliance networks in the same organization. Cross-platform mappings are supported only when authorized by site-to-site VPN interop validation. Configuration templates are not supported. The source network must support site-to-site VPN and VRF mappings and must use spoke or hub mode. For a spoke source, the specified hub must already be configured as a default-route hub. For a hub source, the specified hub must already be configured as an exit hub. The required 'vrfs' array replaces the current VRF selection. An omitted array returns a 400 response and does not change the mapping. For a spoke source, an empty array selects only the default VRF. For a hub source, the array must contain at least one item. In a non-empty array, use VRF ID '0' to select the default VRF, either alone or alongside non-default VRFs.|
 | /networks/{networkId}/appliance/vpn/siteToSiteVpn | update | Wired/actions/vpn/site to site vpn | Update the site-to-site VPN settings of an MX network or configuration template in NAT mode. Unacknowledged warnings return 400 Bad Request with retry guidance in errors and the warnings in confirmations. Review the warnings returned in confirmations, then retry with confirmed: true to accept them. Fatal errors must be corrected before retrying.|
 | /organizations/{organizationId}/appliance/vpn/thirdPartyVPNPeers | update | Wired/actions/vpn/third party vpn peers | Update the third party VPN peers for an organization.  Subnet overlap warning: Unlike the Dashboard UI, updateOrganizationApplianceVpnThirdPartyVPNPeers does not run the org-wide subnet-overlap validation before saving changes. Requests with overlapping VPN subnets will succeed through the API, but the resulting configuration may be blocked from further edits in Dashboard until the overlaps are resolved manually. Use this endpoint only when you've already confirmed the advertised subnets are unique across the organization. |
 | /networks/{networkId}/appliance/sdwan/internetPolicies | update | Wired/actions/wan traffic uplink | Update SDWAN internet traffic preferences for an MX network|
