@@ -1,4 +1,4 @@
-## Meraki API Specification - Version 1.77.0-beta.3
+## Meraki API Specification - Version 1.77.0-beta.4
 
 [Download CSV](meraki-api-index.csv)
 

@@ -15,10 +15,10 @@
   "beta": {
     "repository": "meraki/openapi",
     "branch": "v1-beta",
-    "commitSha": "3797e7b201efddc226136a959124339d94f854e2",
+    "commitSha": "c8279e8562ae12e859e58a7e5cf232ecbb5ec922",
     "openapi": "3.0.1",
-    "apiVersion": "1.77.0-beta.3",
-    "sha256": "d09bf51d7420659838a171320fee1634c7790ae906238546b37ff6c6384ac89e",
+    "apiVersion": "1.77.0-beta.4",
+    "sha256": "75fdd0e0ee37f481ff3afa3ebf7f0c946580803182f4fee238d0ee7b82925075",
     "bytes": 16120491,
     "paths": 1286,
     "operations": 1688,
